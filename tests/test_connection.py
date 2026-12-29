@@ -3,7 +3,6 @@
 import base64
 import contextlib
 import gc
-import os
 import random
 import signal
 import socket
@@ -128,15 +127,21 @@ def test_interrupt():
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such signals")
 def test_control_c():
-    with playing([*LOGIN, request(2)]) as server:
-        db = connect(server)
-        timer = threading.Timer(0.3, os.kill, (os.getpid(), signal.SIGINT))
-        timer.start()
-        with pytest.raises(KeyboardInterrupt):
-            db.execute(SQL)
-        timer.join()
-        assert not db.connected
-        db.close()
+    # A shell starts what runs in the background with the signal ignored.
+    handler = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        with playing([*LOGIN, request(2)]) as server:
+            db = connect(server)
+            # os.kill() may hand the signal to another thread, which would not end the wait.
+            timer = threading.Timer(0.3, signal.pthread_kill, (threading.main_thread().ident, signal.SIGINT))
+            timer.start()
+            with pytest.raises(KeyboardInterrupt):
+                db.execute(SQL)
+            timer.join()
+            assert not db.connected
+            db.close()
+    finally:
+        signal.signal(signal.SIGINT, handler)
 
 
 def test_other_threads_run_while_waiting():

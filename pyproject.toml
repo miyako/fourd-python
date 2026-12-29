@@ -35,6 +35,7 @@ sqlalchemy = ["sqlalchemy>=2.0.30,<2.2"]
 
 [project.entry-points."sqlalchemy.dialects"]
 fourd = "fourd.sqlalchemy.dialect:FourDDialect"
+"fourd.fourd" = "fourd.sqlalchemy.dialect:FourDDialect"
 
 [project.urls]
 Homepage = "https://github.com/miyako/fourd-python"
@@ -42,7 +43,7 @@ Issues = "https://github.com/miyako/fourd-python/issues"
 Changelog = "https://github.com/miyako/fourd-python/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-test = ["pytest>=8", "sqlalchemy>=2.0.30,<2.2", "pandas>=2.2"]
+test = ["pytest>=8", "sqlalchemy==2.1.*", "pandas>=2.2"]
 lint = ["ruff==0.14.*", "mypy==1.*", "pyright", { include-group = "test" }]
 
 [tool.scikit-build]
@@ -79,6 +80,7 @@ before-all = "bash {project}/scripts/build-openssl.sh /tmp/fourd-openssl"
 environment = { OPENSSL_ROOT_DIR = "/tmp/fourd-openssl", MACOSX_DEPLOYMENT_TARGET = "13.0" }
 
 [tool.cibuildwheel.windows]
+archs = ["AMD64"]
 before-all = "pwsh -NoProfile -File {project}/scripts/build-openssl.ps1 C:/fourd-openssl"
 environment = { OPENSSL_ROOT_DIR = "C:/fourd-openssl" }
 repair-wheel-command = ""
@@ -96,6 +98,7 @@ filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 110
+extend-exclude = ["third_party"]
 target-version = "py310"
 
 [tool.ruff.lint]
@@ -106,6 +109,17 @@ strict = true
 packages = ["fourd"]
 python_version = "3.10"
 
+[[tool.mypy.overrides]]
+# SQLAlchemy's compiler is typed only in part, and differently in 2.0 and 2.1.
+module = "fourd.sqlalchemy.*"
+disallow_untyped_calls = false
+disallow_subclassing_any = false
+warn_return_any = false
+warn_unused_ignores = false
+disable_error_code = ["override", "assignment", "misc"]
+
 [tool.pyright]
 include = ["src/fourd"]
+venvPath = "."
+venv = ".venv"
 pythonVersion = "3.10"
