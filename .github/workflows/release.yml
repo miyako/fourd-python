@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to release, as in pyproject.toml
+        description: Version to release, as in src/fourd/_version.py
         required: true
         type: string
 
@@ -31,13 +31,15 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/main
-          grep -qxF "version = \"$VERSION\"" pyproject.toml
+          grep -qxF "__version__ = \"$VERSION\"" src/fourd/_version.py
           grep -qxF "## $VERSION" CHANGELOG.md
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v$VERSION is already released" >&2
             exit 1
           fi
+      # The steps below run even if one before failed, so that one run lists all that is missing.
       - name: Only with a released lib4d_sql
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           commit=$(git -C third_party/SQLlib_4D rev-parse HEAD)
@@ -46,6 +48,7 @@ jobs:
             exit 1
           fi
       - name: Only if it can be signed
+        if: ${{ !cancelled() }}
         env:
           APPLE_DEVELOPER_ID_CERTIFICATE: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE }}
           APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
