@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.so
+*.pyd
+/build/
+/dist/
+/wheelhouse/
+/.venv*/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+*.egg-info/
+/tests/fixture/Project/DerivedData/
+/tests/fixture/Project/userPreferences.*

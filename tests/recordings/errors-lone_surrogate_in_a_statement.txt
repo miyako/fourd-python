@@ -1,0 +1,4 @@
+C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:E40B7D57E7C34DE7BBA54B452A6E6394\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+C 002 LOGOUT\r\n\r\n
+S 002 OK\r\n\r\n

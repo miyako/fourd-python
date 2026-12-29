@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd" >
+<base name="Fixture" uuid="C1D40000000000000000000000000001" collation_locale="en">
+	<schema name="DEFAULT_SCHEMA"/>
+	<table name="Types" uuid="C1D41000000000000000000000000001" id="1">
+		<field name="ID" uuid="C1D41000000000000000000000000101" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
+		<field name="flag" uuid="C1D41000000000000000000000000102" type="1" id="2"/>
+		<field name="small" uuid="C1D41000000000000000000000000103" type="3" id="3"/>
+		<field name="big" uuid="C1D41000000000000000000000000104" type="5" id="4"/>
+		<field name="amount" uuid="C1D41000000000000000000000000105" type="6" id="5"/>
+		<field name="precise" uuid="C1D41000000000000000000000000106" type="7" id="6"/>
+		<field name="day" uuid="C1D41000000000000000000000000107" type="8" id="7"/>
+		<field name="clock" uuid="C1D41000000000000000000000000108" type="9" id="8"/>
+		<field name="label" uuid="C1D41000000000000000000000000109" type="10" limiting_length="255" id="9"/>
+		<field name="body" uuid="C1D4100000000000000000000000010A" type="14" id="10"/>
+		<field name="data" uuid="C1D4100000000000000000000000010B" type="18" id="11"/>
+		<field name="photo" uuid="C1D4100000000000000000000000010C" type="12" id="12"/>
+		<field name="extra" uuid="C1D4100000000000000000000000010D" type="21" id="13"/>
+		<primary_key field_name="ID" field_uuid="C1D41000000000000000000000000101"/>
+	</table>
+	<index kind="regular" unique_keys="true" uuid="C1D42000000000000000000000000001" type="7">
+		<field_ref uuid="C1D41000000000000000000000000101" name="ID">
+			<table_ref uuid="C1D41000000000000000000000000001" name="Types"/>
+		</field_ref>
+	</index>
+	<base_extra>
+		<journal_file journal_file_enabled="false"/>
+	</base_extra>
+</base>
