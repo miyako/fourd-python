@@ -114,7 +114,7 @@ jobs:
           set -euo pipefail
           uv venv --python 3.12 "$RUNNER_TEMP/asan"
           export VIRTUAL_ENV=$RUNNER_TEMP/asan
-          uv pip install . -Ccmake.define.FOURD_SANITIZE=ON -Cinstall.strip=false pytest sqlalchemy
+          uv pip install . -Ccmake.define.FOURD_SANITIZE=ON -Cinstall.strip=false pytest "sqlalchemy==2.1.*"
           LD_PRELOAD="$(gcc -print-file-name=libasan.so) $(gcc -print-file-name=libubsan.so)" \
             ASAN_OPTIONS=detect_leaks=0 "$VIRTUAL_ENV/bin/python" -m pytest -q tests
       - name: Debug build of Python
@@ -122,6 +122,6 @@ jobs:
           set -euo pipefail
           uv venv --python 3.14+debug "$RUNNER_TEMP/debug"
           export VIRTUAL_ENV=$RUNNER_TEMP/debug
-          uv pip install . pytest sqlalchemy
+          uv pip install . pytest "sqlalchemy==2.1.*"
           "$VIRTUAL_ENV/bin/python" -m pytest -q tests
           "$VIRTUAL_ENV/bin/python" -m pytest -q tests -k references | grep '1 passed'

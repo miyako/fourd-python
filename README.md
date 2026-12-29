@@ -97,11 +97,60 @@ async with await aio.connect("localhost", "Designer", "secret") as db:
 
 Each connection has a thread of its own. Cancelling a task that waits for the server breaks its connection.
 
+## SQLAlchemy
+
+```python
+import uuid
+import sqlalchemy as sa
+from sqlalchemy import orm
+
+engine = sa.create_engine("fourd://Designer:secret@localhost:19812/?sslmode=verify_full")
+
+class Base(orm.DeclarativeBase):
+    pass
+
+class Customer(Base):
+    __tablename__ = "Customers"
+    id: orm.Mapped[uuid.UUID] = orm.mapped_column(primary_key=True, default=uuid.uuid4)
+    name: orm.Mapped[str] = orm.mapped_column(sa.String(80))
+
+Base.metadata.create_all(engine)
+with orm.Session(engine) as session:
+    session.add(Customer(name="Ada"))
+    session.commit()
+```
+
+SQLAlchemy 2.0.30 or later, tested with 2.0 and 2.1. The settings above go into the URL, except `autocommit` (use `isolation_level="AUTOCOMMIT"`) and `row_factory`. The dialect passes SQLAlchemy's own test suite, less [what 4D cannot do](https://github.com/miyako/fourd-python/tree/main/suite).
+
+- **Make keys in the program**, as `default=uuid.uuid4` does. 4D cannot tell which number `AUTO_INCREMENT` gave, so the ORM cannot use such keys; Core can insert with them.
+- What 4D has no SQL for raises `CompileError` with an explanation, before anything is sent.
+- **Unique constraints** work on one column with `nullable=False`. 4D accepts `CREATE UNIQUE INDEX` but then lets duplicates in, so the dialect refuses it.
+- An **outer join** needs a comparison like `a.x = b.y` in its `ON`. 4D turns others into inner joins, so the dialect refuses them.
+- **Foreign keys** are created with `ON DELETE RESTRICT`, or `CASCADE` if you ask for it. Without a rule 4D would cascade.
+- `String` up to 255 becomes `VARCHAR`, everything longer `TEXT`, which cannot be indexed. `Numeric` is stored as a double.
+- In the ORM prefer `selectinload()`; `Query.count()` and `joinedload()` with a `LIMIT` need subqueries that 4D lacks.
+
+### pandas
+
+`read_sql`, `read_sql_table` and `to_sql` (with the default `method=None`) work with an engine, and columns get their proper dtypes. The [tutorial](https://github.com/miyako/fourd-python/blob/main/docs/tutorial.md) shows them.
+
+Use the engine rather than a bare connection: 4D has one type for dates with and without a time, and only the dialect turns a whole column into `datetime64`.
+
+### Superset
+
+Does not work: Superset 6.1 requires SQLAlchemy 1.4, and wraps queries in subqueries that 4D cannot parse.
+
 ## What to know about 4D's SQL
 
 - Names that are reserved words or contain spaces need `[brackets]`. Double quotes do not work.
 - No `UNION`, no `WITH`, no subquery in `FROM` or in the select list, no window functions, no `||` (use `CONCAT`), no `!=` (use `<>`), no `ORDER BY` of an expression (use its number).
 - `SELECT` always needs a `FROM`.
+- `CREATE UNIQUE INDEX` makes an ordinary index; only `NOT NULL UNIQUE` after a column is enforced.
+- `LEFT JOIN` without an `a.x = b.y` in `ON` gives the result of an inner join.
+- `x IN ('2024-05-06')` finds no dates. Use parameters, or `CAST('2024-05-06' AS TIMESTAMP)`.
+- Name the columns of a view, `CREATE VIEW v (id, name) AS SELECT t.id, t.name …`, or it cannot be used by column.
+- **4D 21.2 crashes, the whole server,** on `INSERT INTO … SELECT ? … FROM …`, a parameter among the selected columns. (The dialect writes the value into the statement instead.) It also crashes when a value cannot be calculated, such as by dividing by zero, in a row after the first page; a larger `page_size` avoids that.
+- In a transaction that adds two rows, deletes them and adds one, reading the table fails with error 1220.
 - `COUNT(*)` of no rows is `NULL`, not 0.
 - Outside of a transaction, 4D 21 goes on refusing a key that it once refused as a duplicate, even after the row is deleted.
 
@@ -112,6 +161,8 @@ git clone --recurse-submodules https://github.com/miyako/fourd-python && cd four
 uv sync --group lint
 uv run pytest
 ```
+
+`src/fourd/_wire.c` is the only file that uses internals of lib4d_sql. SQLAlchemy's suite is in [`suite/`](suite/README.md).
 
 The tests play back recorded conversations with a real 4D, byte for byte, so none is needed. With one, started by `tests/fixture/serve.sh`:
 

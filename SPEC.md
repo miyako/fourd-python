@@ -39,7 +39,7 @@ with fourd.connect(host="db.example.com", user="reports", password=pw, sslmode="
 - `apilevel = "2.0"`, `paramstyle = "qmark"`; `:name` with a mapping also works. Mixing them is a `ProgrammingError`.
 - `connect(host, user, password, *, port, connect_timeout, read_timeout, page_size, image_types, sslmode, ssl_ca, ssl_cert, ssl_key, ssl_hostname, autocommit=False)`. No DSN string in the driver; URLs belong to the dialect.
 - `with connection` commits, or rolls back on an exception, **and closes**, as shown above. This differs from `sqlite3`; say so.
-- `autocommit=False` as PEP 249 asks: a transaction starts before the first statement, not on connecting. DDL inside a transaction: find out what 4D does, and document it.
+- `autocommit=False` as PEP 249 asks: a transaction starts before the first statement, not on connecting. DDL inside a transaction is not rolled back, and a table made in one takes no rows (1248) until it ends. So `CREATE`, `ALTER`, `DROP` and plain `SELECT` start no transaction. A failed statement undoes the transaction on the server without a word; the driver then raises `InternalError` until `rollback()`.
 - Cursor: `description` with type codes, `rowcount` (known for SELECT as well), `arraysize`, `execute`, `executemany` (one execution each; `rowcount` is the sum), `fetchone/many/all`, iteration, `close`, `setinputsizes`, `setoutputsize`. `lastrowid` is `None`. `row_factory` on connection and cursor, with `fourd.dict_row` supplied.
 - Results are read page by page; an open cursor holds one page.
 - Errors: the full PEP 249 tree, also as connection attributes, with `sqlstate`, `code` and a message. 08xxx `OperationalError`, 23xxx `IntegrityError`, 22xxx `DataError`, 42xxx `ProgrammingError`, HYC00 `NotSupportedError`.
@@ -51,7 +51,7 @@ with fourd.connect(host="db.example.com", user="reports", password=pw, sslmode="
 | --- | --- | --- |
 | Boolean | `bool` | `bool` |
 | Integer types | `int` | `int` (over 64 bits: `DataError`) |
-| Real | `float` | `float`; `Decimal` accepted and documented as rounded |
+| Real, Float | `float` | `float`; `Decimal` accepted and documented as rounded |
 | Alpha, Text | `str` | `str` |
 | UUID | `str` | `uuid.UUID`, `str` |
 | Date | `datetime.date`; `datetime.datetime` if it has a time; empty date is `None` | `date`, `datetime` |
@@ -73,7 +73,22 @@ URL `fourd://user:password@host:19812/?sslmode=verify_full`.
 - `is_disconnect` from 08xxx; `do_ping` with a cheap statement.
 - SQLAlchemy's own dialect test suite runs, with each exclusion in `requirements.py` justified by a line that names the 4D limit.
 
-pandas: `read_sql`, and `to_sql` with `method=None`. Superset: an engine spec is tried by hand and documented if it works.
+pandas: `read_sql`, and `to_sql` with `method=None`, through an engine. The driver returns a date for midnight and a datetime otherwise, so the dialect makes every such column `datetime`.
+
+Superset does not work: 6.1 requires `sqlalchemy<2`, and it wraps queries in derived tables.
+
+Found while building it (4D 21.2), and what the dialect does:
+
+- `CREATE UNIQUE INDEX` parses and lets duplicates in. Only `NOT NULL UNIQUE` after a column is enforced. Other unique constraints and unique indexes raise `CompileError`.
+- An outer join whose `ON` has no `a.x = b.y` gives an inner join. It raises `CompileError`.
+- A foreign key without a rule cascades. `RESTRICT` is written unless `CASCADE` is asked for. It needs a name, so one is made up.
+- A condition is no value (`SELECT a = b`) and a Boolean no condition (`WHERE active`): `CASE` and `= TRUE` are written. There is no `IS TRUE`.
+- `ORDER BY` and `GROUP BY` take columns and positions, no expressions and no aliases. Positions are written.
+- A literal date in `IN (…)` finds nothing unless it is `CAST(… AS TIMESTAMP)`. A literal time is `CAST(seconds AS INTERVAL)`.
+- `CAST(x AS NUMERIC)` gives an integer. `Numeric` is `REAL`.
+- `INSERT … SELECT ? …` crashes the server. Parameters among the columns are written out.
+- A view needs a list of column names, and the catalogue's `NULLABLE` for its columns is always false.
+- Not there at all: `UNION`, `WITH`, window functions, subqueries in `FROM` or among the columns, `NULLS FIRST`, savepoints, `CHECK`, `DEFAULT`, arithmetic with dates and times, `CREATE TABLE AS`.
 
 ## 7. Tests
 
@@ -98,7 +113,7 @@ Accepted when: the suites pass on Python 3.10 and 3.14 on all five platforms fro
 
 ## A.1 Foundation
 
-- Built on [SQLlib_4D](https://github.com/miyako/SQLlib_4D) (`lib4d_sql`, C, multi-licensed, used under BSD), as a git submodule at `third_party/SQLlib_4D`, pinned to a release tag. Start with **v2.0.1** if it has been released, otherwise v2.0.0 and move up when it is. Nothing in the submodule is edited here; defects go upstream.
+- Built on [SQLlib_4D](https://github.com/miyako/SQLlib_4D) (`lib4d_sql`, C, multi-licensed, used under BSD), as a git submodule at `third_party/SQLlib_4D`, pinned to a release tag. Until **v2.0.1** has its tag it points to the merge commit of that version; the release workflow insists on a tag. Nothing in the submodule is edited here; defects go upstream.
 - `FOURD_OPTIONS` (host, TLS, page size, protocol version) and the public `FOURD_API` functions in `lib4d_sql/fourd.h` are the only interface used, wherever that is enough. Where it is not, isolate the use of internals in one file and list it in the README's developer section.
 - The library is linked statically into the binary. Only the entry points the host needs are exported (macOS `-exported_symbol`, Linux version script, Windows `.def`), so that names never clash with other modules in the process.
 - A connection is not thread safe. The binding serialises calls on one connection, and never holds a runtime-wide lock (GIL and the like) while waiting for the network.
@@ -135,7 +150,12 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 - Transactions: `START TRANSACTION`, `COMMIT TRANSACTION`, `ROLLBACK TRANSACTION`. Isolation levels cannot be chosen. A server has one database; there is no `USE`.
 - Rolling back the first record a table ever had leaves the table unreadable (4D 21.2; a server error, 1220).
 - A `UNIQUE` column in a table without a primary key rejects every insert with 1248; `PRIMARY KEY` works.
-- DDL locks the schema: parallel DDL fails with 1208 or 1167.
+- DDL locks the schema: parallel DDL fails with 1208 or 1167. Dropping and creating the same table over and over while other sessions end can lock 4D up until it is restarted.
+- A table cannot be dropped (1209) in the transaction that added rows to it.
+- Outside of a transaction, a key once refused as a duplicate goes on being refused after the row is deleted.
+- An error in a row after the first page crashes the server. In the first page it is reported properly (row status 0xFF; lib4d_sql 2.0.1 or later).
+- Reals are compared with a tolerance: `NULLIF(0.0000000000001, 0)` is NULL.
+- A result is no snapshot: rows are read when their page is fetched.
 
 **Values**
 
@@ -156,12 +176,12 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 
 - NULL has to be sent with a type 4D accepts in that place; `WHERE x = NULL` is not a match, as in all SQL.
 - 4D does not convert between text and numbers (1108, 1111, 1124). A typed host language sends native types and leaves it at that. A driver that receives everything as text retries with the other type, as PDO_4D does.
-- `IMAGE` and object values cannot be bound. Dates and times are bound as text (`2024-02-29`, `08:30:00`) or as `VK_TIMESTAMP`; test both against 4D and use the one that works everywhere.
+- `IMAGE` and object values cannot be bound. Dates are bound as `VK_TIMESTAMP` and times as `VK_DURATION`, which work everywhere, also over 24 hours and below zero. As text, `IN` fails and `T` is refused (1501).
 
 **Catalogue**
 
 - `_USER_TABLES(TABLE_NAME, TEMPORARY, …)`, `_USER_VIEWS(VIEW_NAME, …)`
-- `_USER_COLUMNS(TABLE_NAME, COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE, AUTOINCREMENT, AUTOGENERATE, COLUMN_ID)`; DATA_TYPE is 1 BOOLEAN, 3 SMALLINT, 4 INT, 5 INT64, 6 REAL, 7 FLOAT, 8 DATE, 9 TIME, 10 VARCHAR, 12 PICTURE, 14 TEXT, 18 BLOB, 21 OBJECT
+- `_USER_COLUMNS(TABLE_NAME, COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE, AUTOINCREMENT, AUTOGENERATE, COLUMN_ID)`; DATA_TYPE is 1 BOOLEAN, 2 BYTE, 3 SMALLINT, 4 INT, 5 INT64, 6 REAL, 7 FLOAT, 8 DATE, 9 TIME, 10 VARCHAR, 12 PICTURE, 13 UUID, 14 TEXT, 18 BLOB, 21 OBJECT
 - `_USER_CONSTRAINTS(CONSTRAINT_ID, CONSTRAINT_NAME, CONSTRAINT_TYPE, TABLE_NAME, RELATED_TABLE_NAME, DELETE_RULE)`; type P primary, R foreign
 - `_USER_CONS_COLUMNS(CONSTRAINT_ID, TABLE_NAME, COLUMN_NAME, COLUMN_POSITION, RELATED_COLUMN_NAME)`
 - `_USER_INDEXES(INDEX_ID, INDEX_NAME, TABLE_NAME, UNIQUENESS)`, `_USER_IND_COLUMNS(INDEX_ID, TABLE_NAME, COLUMN_NAME, COLUMN_POSITION)`
@@ -179,7 +199,8 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 | 1136 | 42S01 | Table exists |
 | 1203 | HYC00 | Not implemented by 4D |
 | 1214 | 22003 | Out of range |
-| 1248 | 23000 | Duplicate value |
+| 1220 | HY000 | A record could not be loaded |
+| 1248 | 23000 | Unique, foreign key or NOT NULL constraint violated |
 | 1301 | 42000 | Syntax error, often a reserved word that needs brackets |
 | none (library −1) | 08001 / 08S01 | Cannot connect / connection lost. After 08S01 the connection is unusable |
 

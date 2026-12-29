@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import decimal
+import importlib.util
 import uuid
 from collections.abc import Iterator
 
@@ -375,9 +376,14 @@ def test_orm(engine):
 
 # ---- pandas ----
 
+# Not importorskip(): that comes after the fixtures, which then miss their conversation.
+needs_pandas = pytest.mark.skipif(importlib.util.find_spec("pandas") is None, reason="needs pandas")
 
+
+@needs_pandas
 def test_read_sql(filled):
-    pandas = pytest.importorskip("pandas")
+    import pandas
+
     for query in (
         people.select().order_by(people.c.id),
         "SELECT * FROM SaPeople ORDER BY id",
@@ -391,14 +397,18 @@ def test_read_sql(filled):
         assert frame.Name.tolist() == ["Ada", "Bob"]
 
 
+@needs_pandas
 def test_read_sql_of_a_table(filled):
-    pandas = pytest.importorskip("pandas")
+    import pandas
+
     frame = pandas.read_sql_table("SaVisits", filled, index_col="id")
     assert sorted(frame.place) == ["London", "Turin"]
 
 
+@needs_pandas
 def test_to_sql(engine):
-    pandas = pytest.importorskip("pandas")
+    import pandas
+
     frame = pandas.DataFrame(
         {
             "n": [1, 2],
