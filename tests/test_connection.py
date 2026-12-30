@@ -67,6 +67,28 @@ def test_nobody_listens():
     assert caught.value.sqlstate.startswith("08")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows numbers its sockets differently")
+def test_many_open_files():
+    """A socket number of 1024 or more used to be written past the end of an fd_set."""
+    import resource
+
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    wanted = 1200
+    if hard != resource.RLIM_INFINITY and hard < wanted:
+        pytest.skip("not allowed to open that many files")
+    resource.setrlimit(resource.RLIMIT_NOFILE, (max(soft, wanted), hard))
+    files = []
+    try:
+        while not files or files[-1].fileno() < 1024:
+            files.append(open("/dev/null", "rb"))  # noqa: SIM115
+        with playing([*LOGIN, *LOGOUT]) as server:
+            connect(server).close()
+    finally:
+        for file in files:
+            file.close()
+        resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
+
+
 def test_unknown_host():
     with pytest.raises(fourd.OperationalError):
         fourd.connect("host.invalid", connect_timeout=10)
