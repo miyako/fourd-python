@@ -74,8 +74,8 @@ class Cursor:
         self._reset()
         statement = parse(operation)
         values = [to_primitive(value) for value in arrange(statement, parameters)]
-        self._connection._prepare_to_execute(statement)
-        columns, self._rowcount, self._result = self._connection._run(
+        columns, self._rowcount, self._result = self._connection._execute(
+            statement,
             join(statement, [value is None for value in values]),
             tuple(value for value in values if value is not None),
         )
