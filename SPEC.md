@@ -148,7 +148,7 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 - One statement per request. No generated-key retrieval: there is no equivalent of last insert id.
 - `COUNT(*)` can be NULL instead of 0 when nothing matches.
 - Transactions: `START TRANSACTION`, `COMMIT TRANSACTION`, `ROLLBACK TRANSACTION`. Isolation levels cannot be chosen. A server has one database; there is no `USE`.
-- Rolling back the first record a table ever had leaves the table unreadable (4D 21.2; a server error, 1220).
+- If the first record a table ever had is read inside the transaction that added it, and then rolled back, 4D cannot read the table (error 1220) until another record is added (21.2, 21.3 LTS, 21 R5). Without the read it is fine.
 - A `UNIQUE` column in a table without a primary key rejects every insert with 1248; `PRIMARY KEY` works.
 - DDL locks the schema: parallel DDL fails with 1208 or 1167. Dropping and creating the same table over and over while other sessions end can lock 4D up until it is restarted.
 - A table cannot be dropped (1209) in the transaction that added rows to it.
