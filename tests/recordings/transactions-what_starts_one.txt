@@ -1,75 +1,83 @@
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:DC0011D6CC784A6C923B0152CC2D8FB6\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:E30B187BE7D149BA98461A2BE5CE1A96\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgVHJhbnMgKGlkIElOVDMyIE5PVCBOVUxMLCBQUklNQVJZIEtFWSAoaWQpKQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:505\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:505\r\n\r\n
+S 002 OK\r\nStatement-ID:1214\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1214\r\n\r\n
 S 003 OK\r\n\r\n
-C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:REVMRVRFIEZST00gVHJhbnM=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 004 OK\r\nStatement-ID:506\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\002\000\000\000\000\000\000\000
-C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:506\r\n\r\n
+C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
+S 004 OK\r\nStatement-ID:1215\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:1215\r\n\r\n
 S 005 OK\r\n\r\n
-C 006 LOGOUT\r\n\r\n
-S 006 OK\r\n\r\n
+C 006 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:REVMRVRFIEZST00gVHJhbnM=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
+S 006 OK\r\nStatement-ID:1216\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\002\000\000\000\000\000\000\000
+C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:1216\r\n\r\n
+S 007 OK\r\n\r\n
+C 008 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q09NTUlUIFRSQU5TQUNUSU9O\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
+S 008 OK\r\nStatement-ID:1217\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:1217\r\n\r\n
+S 009 OK\r\n\r\n
+C 010 LOGOUT\r\n\r\n
+S 010 OK\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:A4A928A3EA3A42939AD626E4CE378A6F\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:E8394EEF746C41949128F31988B6AA36\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:RFJPUCBUQUJMRSBJRiBFWElTVFMgVHJhbnNUYWJsZQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:507\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:507\r\n\r\n
+S 002 OK\r\nStatement-ID:1218\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1218\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q1JFQVRFIFRBQkxFIFRyYW5zVGFibGUgKGlkIElOVDMyIE5PVCBOVUxMLCBQUklNQVJZIEtFWSAoaWQpKQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 004 OK\r\nStatement-ID:508\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:508\r\n\r\n
+S 004 OK\r\nStatement-ID:1219\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 005 CLOSE-STATEMENT\r\nSTATEMENT-ID:1219\r\n\r\n
 S 005 OK\r\n\r\n
 C 006 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIGlkIEZST00gVHJhbnNUYWJsZQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 006 OK\r\nStatement-ID:509\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
-C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:509\r\n\r\n
+S 006 OK\r\nStatement-ID:1220\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
+C 007 CLOSE-STATEMENT\r\nSTATEMENT-ID:1220\r\n\r\n
 S 007 OK\r\n\r\n
 C 008 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 008 OK\r\nStatement-ID:510\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:510\r\n\r\n
+S 008 OK\r\nStatement-ID:1221\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 009 CLOSE-STATEMENT\r\nSTATEMENT-ID:1221\r\n\r\n
 S 009 OK\r\n\r\n
 C 010 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gVHJhbnNUYWJsZSAoaWQpIFZBTFVFUyAoMSk=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 010 OK\r\nStatement-ID:511\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 011 CLOSE-STATEMENT\r\nSTATEMENT-ID:511\r\n\r\n
+S 010 OK\r\nStatement-ID:1222\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 011 CLOSE-STATEMENT\r\nSTATEMENT-ID:1222\r\n\r\n
 S 011 OK\r\n\r\n
 C 012 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Uk9MTEJBQ0sgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 012 OK\r\nStatement-ID:512\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 013 CLOSE-STATEMENT\r\nSTATEMENT-ID:512\r\n\r\n
+S 012 OK\r\nStatement-ID:1223\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 013 CLOSE-STATEMENT\r\nSTATEMENT-ID:1223\r\n\r\n
 S 013 OK\r\n\r\n
 C 014 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIGlkIEZST00gVHJhbnNUYWJsZQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 014 OK\r\nStatement-ID:513\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
-C 015 CLOSE-STATEMENT\r\nSTATEMENT-ID:513\r\n\r\n
+S 014 OK\r\nStatement-ID:1224\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
+C 015 CLOSE-STATEMENT\r\nSTATEMENT-ID:1224\r\n\r\n
 S 015 OK\r\n\r\n
 C 016 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 016 OK\r\nStatement-ID:514\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 017 CLOSE-STATEMENT\r\nSTATEMENT-ID:514\r\n\r\n
+S 016 OK\r\nStatement-ID:1225\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 017 CLOSE-STATEMENT\r\nSTATEMENT-ID:1225\r\n\r\n
 S 017 OK\r\n\r\n
 C 018 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIGlkIEZST00gVHJhbnMgRk9SIFVQREFURQ==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 018 OK\r\nStatement-ID:515\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
-C 019 CLOSE-STATEMENT\r\nSTATEMENT-ID:515\r\n\r\n
+S 018 OK\r\nStatement-ID:1226\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:0 \r\nColumn-Types:VK_LONG \r\nColumn-Aliases-Base64:W0lEXSA=\r\nColumn-Updateability: Y\r\nRow-Count-Sent:0\r\n\r\n
+C 019 CLOSE-STATEMENT\r\nSTATEMENT-ID:1226\r\n\r\n
 S 019 OK\r\n\r\n
 C 020 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Uk9MTEJBQ0sgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 020 OK\r\nStatement-ID:516\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 021 CLOSE-STATEMENT\r\nSTATEMENT-ID:516\r\n\r\n
+S 020 OK\r\nStatement-ID:1227\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 021 CLOSE-STATEMENT\r\nSTATEMENT-ID:1227\r\n\r\n
 S 021 OK\r\n\r\n
 C 022 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIG5vdGhpbmcgRlJPTSBUcmFucw==\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
 S 022 ERROR\r\nError-Code:1102\r\nError-Component-Code:1397836883\r\nError-Description:Failed to execute statement.\r\n\r\n
 C 023 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U1RBUlQgVFJBTlNBQ1RJT04=\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 023 OK\r\nStatement-ID:518\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 024 CLOSE-STATEMENT\r\nSTATEMENT-ID:518\r\n\r\n
+S 023 OK\r\nStatement-ID:1229\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 024 CLOSE-STATEMENT\r\nSTATEMENT-ID:1229\r\n\r\n
 S 024 OK\r\n\r\n
 C 025 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:SU5TRVJUIElOVE8gVHJhbnMgKGlkKSBWQUxVRVMgKD8p\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\nPARAMETER-TYPES: VK_LONG\r\n\r\n1\001\000\000\000
-S 025 OK\r\nStatement-ID:519\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 026 CLOSE-STATEMENT\r\nSTATEMENT-ID:519\r\n\r\n
+S 025 OK\r\nStatement-ID:1230\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 026 CLOSE-STATEMENT\r\nSTATEMENT-ID:1230\r\n\r\n
 S 026 OK\r\n\r\n
 C 027 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:Q09NTUlUIFRSQU5TQUNUSU9O\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 027 OK\r\nStatement-ID:520\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
-C 028 CLOSE-STATEMENT\r\nSTATEMENT-ID:520\r\n\r\n
+S 027 OK\r\nStatement-ID:1231\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\000\000\000\000\000\000\000\000
+C 028 CLOSE-STATEMENT\r\nSTATEMENT-ID:1231\r\n\r\n
 S 028 OK\r\n\r\n
 C 029 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:RFJPUCBUQUJMRSBUcmFuc1RhYmxl\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 029 OK\r\nStatement-ID:521\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
-C 030 CLOSE-STATEMENT\r\nSTATEMENT-ID:521\r\n\r\n
+S 029 OK\r\nStatement-ID:1232\r\nCommand-Count:1\r\nResult-Type:Update-Count \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:W1VwZGF0ZSBDb3VudF0g\r\nColumn-Updateability:\r\nRow-Count-Sent:1\r\n\r\n\001\000\000\000\000\000\000\000
+C 030 CLOSE-STATEMENT\r\nSTATEMENT-ID:1232\r\n\r\n
 S 030 OK\r\n\r\n
 C 031 LOGOUT\r\n\r\n
 S 031 OK\r\n\r\n

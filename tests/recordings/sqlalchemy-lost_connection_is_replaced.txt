@@ -1,11 +1,11 @@
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:57D754A906584B9C8872733FA335B4F2\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:D9C5FF3B15804E9AB0B2E692BD1D2DD3\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 --
 C 001 LOGIN\r\nUSER-NAME-BASE64:RGVzaWduZXI=\r\nUSER-PASSWORD-BASE64:\r\nPREFERRED-IMAGE-TYPES:\r\nREPLY-WITH-BASE64-TEXT:Y\r\nPROTOCOL-VERSION:13.0\r\n\r\n
-S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:5C50F84E7B9349F99AC358F504F10A25\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
+S 001 OK\r\nServer-Version:13.0\r\nServer-Name:4D SQL Server\r\nProtocol-Version:13.0\r\nSession-ID:6C17035913C242A3ADFC887361DB4A1B\r\nMessage:Welcome to 4D SQL Server!\r\n\r\n
 C 002 EXECUTE-STATEMENT\r\nSTATEMENT-BASE64:U0VMRUNUIDEgRlJPTSBfVVNFUl9TQ0hFTUFT\r\nOutput-Mode:release\r\nFIRST-PAGE-SIZE:100\r\n\r\n
-S 002 OK\r\nStatement-ID:40929\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:PGV4cHJlc3Npb24+IA==\r\nColumn-Updateability: N\r\nRow-Count-Sent:1\r\n\r\n1\001\000\000\000\000\000\000\000
-C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:40929\r\n\r\n
+S 002 OK\r\nStatement-ID:1019\r\nCommand-Count:1\r\nResult-Type:Result-Set \r\nColumn-Count:1 \r\nRow-Count:1 \r\nColumn-Types:VK_LONG8 \r\nColumn-Aliases-Base64:PGV4cHJlc3Npb24+IA==\r\nColumn-Updateability: N\r\nRow-Count-Sent:1\r\n\r\n1\001\000\000\000\000\000\000\000
+C 003 CLOSE-STATEMENT\r\nSTATEMENT-ID:1019\r\n\r\n
 S 003 OK\r\n\r\n
 C 004 LOGOUT\r\n\r\n
 S 004 OK\r\n\r\n

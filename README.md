@@ -51,7 +51,7 @@ fourd.connect(
 | `ssl_ca` | PEM file with the certificates to trust. The system's if not given. |
 | `ssl_cert`, `ssl_key` | A client certificate. |
 | `ssl_hostname` | The name expected in the certificate, if it is not `host`. |
-| `autocommit` | Each statement takes effect at once. |
+| `autocommit` | Each statement takes effect at once, on all of its rows or on none. |
 | `row_factory` | What rows look like: `fourd.dict_row`, or your own. |
 
 **The default is unencrypted, password included.** Only `verify_full` proves that the server is the right one.
@@ -73,9 +73,11 @@ numpy and pandas scalars can be bound as well. 4D stores milliseconds, so micros
 
 ## Transactions
 
-A transaction starts with the first statement that changes data and ends with `commit()` or `rollback()`. `with` commits, or rolls back after an exception, *and closes the connection*. Three things are special about 4D:
+A transaction starts with the first statement that changes data and ends with `commit()` or `rollback()`. `with` commits, or rolls back after an exception, *and closes the connection*. Some things are special about 4D:
 
 - **A failed statement undoes the whole transaction** on the server. The driver then refuses everything with `InternalError` until `rollback()`, as 4D would run what follows without any transaction.
+- With `autocommit` you can start one yourself, with `START TRANSACTION`, and end it with SQL or with the methods. They can be nested; `commit()` and `rollback()` end all of them. The same rule holds: after an error nothing runs until each is rolled back.
+- Outside of a transaction 4D keeps the rows that a statement changed before it failed. So with `autocommit` the driver puts `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows into a transaction of their own. That takes two more round trips, about 0.4 ms on the same machine. `executemany()` does so for each set of parameters; to undo them all together, use a transaction.
 - `CREATE`, `ALTER` and `DROP` cannot be rolled back. A table created inside an open transaction accepts no rows until that has ended.
 - A record that somebody else has locked fails at once, with `OperationalError` and `code` 1221.
 
@@ -152,7 +154,7 @@ Does not work: Superset 6.1 requires SQLAlchemy 1.4, and wraps queries in subque
 - **4D 21.2 crashes, the whole server,** on `INSERT INTO … SELECT ? … FROM …`, a parameter among the selected columns. (The dialect writes the value into the statement instead.) It also crashes when a value cannot be calculated, such as by dividing by zero, in a row after the first page; a larger `page_size` avoids that.
 - In a transaction that adds two rows, deletes them and adds one, reading the table fails with error 1220.
 - `COUNT(*)` of no rows is `NULL`, not 0.
-- Outside of a transaction, 4D 21 goes on refusing a key that it once refused as a duplicate, even after the row is deleted.
+- A key that was once refused as a duplicate can stay refused after the row with it is deleted. If it was refused in a transaction, 4D 21 soon refuses it for good; if outside of one, it refuses it in transactions until it was added outside of one.
 
 ## Developing
 

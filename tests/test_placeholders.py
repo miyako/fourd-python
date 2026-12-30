@@ -64,3 +64,21 @@ def test_wrong_parameters(sql, parameters):
 def test_wrong_statements(sql, error):
     with pytest.raises(error):
         parse(sql)
+
+
+@pytest.mark.parametrize(
+    ("sql", "many"),
+    [
+        ("/* a */ -- b\n update t SET a = 1", True),
+        ("DELETE FROM t", True),
+        ("INSERT INTO t (a, b) SELECT a, b FROM u", True),
+        ("INSERT INTO t (a) VALUES (1), (2)", True),
+        ("INSERT INTO t (a, b) VALUES (UPPER('x'), ?)", False),
+        ("INSERT INTO [select] (a) VALUES ('),(SELECT')", False),
+        ("INSERT INTO t (a) VALUES (1) -- , SELECT", False),
+        ("SELECT a, b FROM t", False),
+        ("CREATE TABLE t (a INT32, b INT32)", False),
+    ],
+)
+def test_statements_that_change_many_rows(sql, many):
+    assert parse(sql).changes_many is many

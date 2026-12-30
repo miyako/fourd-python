@@ -39,7 +39,7 @@ with fourd.connect(host="db.example.com", user="reports", password=pw, sslmode="
 - `apilevel = "2.0"`, `paramstyle = "qmark"`; `:name` with a mapping also works. Mixing them is a `ProgrammingError`.
 - `connect(host, user, password, *, port, connect_timeout, read_timeout, page_size, image_types, sslmode, ssl_ca, ssl_cert, ssl_key, ssl_hostname, autocommit=False)`. No DSN string in the driver; URLs belong to the dialect.
 - `with connection` commits, or rolls back on an exception, **and closes**, as shown above. This differs from `sqlite3`; say so.
-- `autocommit=False` as PEP 249 asks: a transaction starts before the first statement, not on connecting. DDL inside a transaction is not rolled back, and a table made in one takes no rows (1248) until it ends. So `CREATE`, `ALTER`, `DROP` and plain `SELECT` start no transaction. A failed statement undoes the transaction on the server without a word; the driver then raises `InternalError` until `rollback()`.
+- `autocommit=False` as PEP 249 asks: a transaction starts before the first statement, not on connecting. DDL inside a transaction is not rolled back, and a table made in one takes no rows (1248) until it ends. So `CREATE`, `ALTER`, `DROP` and plain `SELECT` start no transaction. A failed statement undoes the transaction on the server without a word; the driver then raises `InternalError` until `rollback()`. With `autocommit=True` the driver counts the transactions started and ended in SQL and applies the same rule until each is rolled back. A single statement that changes many rows gets a transaction of its own there; a plain `INSERT` of one row does not.
 - Cursor: `description` with type codes, `rowcount` (known for SELECT as well), `arraysize`, `execute`, `executemany` (one execution each; `rowcount` is the sum), `fetchone/many/all`, iteration, `close`, `setinputsizes`, `setoutputsize`. `lastrowid` is `None`. `row_factory` on connection and cursor, with `fourd.dict_row` supplied.
 - Results are read page by page; an open cursor holds one page.
 - Errors: the full PEP 249 tree, also as connection attributes, with `sqlstate`, `code` and a message. 08xxx `OperationalError`, 23xxx `IntegrityError`, 22xxx `DataError`, 42xxx `ProgrammingError`, HYC00 `NotSupportedError`.
@@ -152,7 +152,9 @@ From PDO_4D (tested against 4D 21.2) and tabularis-4d. Confirm each point agains
 - A `UNIQUE` column in a table without a primary key rejects every insert with 1248; `PRIMARY KEY` works.
 - DDL locks the schema: parallel DDL fails with 1208 or 1167. Dropping and creating the same table over and over while other sessions end can lock 4D up until it is restarted.
 - A table cannot be dropped (1209) in the transaction that added rows to it.
-- Outside of a transaction, a key once refused as a duplicate goes on being refused after the row is deleted.
+- A key that was once refused as a duplicate can stay refused after the row with it is deleted. If it was refused in a transaction, 4D 21 soon refuses it for good; if outside of one, it refuses it in transactions until it was added outside of one.
+- After most errors 4D ends the innermost transaction. 1301, 1110, 1058 and an error in a row while fetching leave it open, and 1113 does both, so the number does not tell. A `COMMIT` or `ROLLBACK` too many does no harm. `START`, `COMMIT` and `ROLLBACK` also work without `TRANSACTION`.
+- Outside of a transaction, a statement that fails halfway keeps the rows it has changed. This includes `INSERT ... VALUES (1), (2)` with several rows.
 - An error in a row after the first page crashes the server. In the first page it is reported properly (row status 0xFF; lib4d_sql 2.0.1 or later).
 - Reals are compared with a tolerance: `NULLIF(0.0000000000001, 0)` is NULL.
 - A result is no snapshot: rows are read when their page is fetched.

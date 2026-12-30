@@ -21,6 +21,8 @@ if TYPE_CHECKING:
 
 SSLMode = Literal["disabled", "preferred", "required", "verify_ca", "verify_full"]
 _SSL_MODES: dict[str, int] = {"disabled": 0, "preferred": 1, "required": 2, "verify_ca": 3, "verify_full": 4}
+# Columns, number of rows and result, as _native.Connection.execute() returns them.
+_Outcome = tuple[tuple[tuple[str, int], ...] | None, int, _native.Result | None]
 _MAX_INT = 2**31 - 1
 _MAX_SECONDS = _MAX_INT // 1000
 
@@ -55,7 +57,10 @@ class Connection:
         self._address = address
         self._closed = False
         self._autocommit = autocommit
-        self._in_transaction = False
+        # Transactions that were started and not ended; those started in SQL can be nested.
+        self._depth = 0
+        # Whether 4D may have undone one of them. An error ends the innermost in most cases,
+        # but not in all, and 4D does not tell.
         self._failed = False
         self.row_factory = row_factory
 
@@ -83,11 +88,11 @@ class Connection:
     @property
     def in_transaction(self) -> bool:
         """Whether there is something to commit or to roll back."""
-        return self._in_transaction and self._native.connected
+        return self._depth > 0 and self._native.connected
 
     @property
     def autocommit(self) -> bool:
-        """Whether each statement takes effect at once, without a transaction."""
+        """Whether each statement takes effect at once, unless a transaction was started in SQL."""
         return self._autocommit
 
     @autocommit.setter
@@ -108,7 +113,7 @@ class Connection:
         return self.cursor().execute(operation, parameters)
 
     def commit(self) -> None:
-        """Commit the transaction, if there is one.
+        """Commit the transaction, if there is one, together with those nested in it.
 
         After a statement failed there is nothing left to commit, as 4D has
         undone the transaction by then. This raises :class:`InternalError`
@@ -119,14 +124,14 @@ class Connection:
         self._end_transaction("COMMIT TRANSACTION")
 
     def rollback(self) -> None:
-        """Undo the transaction, if there is one."""
+        """Undo the transaction, if there is one, together with those nested in it."""
         self._end_transaction("ROLLBACK TRANSACTION")
 
     def close(self) -> None:
         """Close the connection. An open transaction is rolled back."""
         if not self._closed:
             self._closed = True
-            self._in_transaction = False
+            self._depth = 0
             self._native.close()
 
     def interrupt(self) -> None:
@@ -179,36 +184,59 @@ class Connection:
                 sqlstate="25P02",
             )
 
-    def _run(
-        self, sql: str, values: tuple[Primitive, ...]
-    ) -> tuple[tuple[tuple[str, int], ...] | None, int, _native.Result | None]:
+    def _run(self, sql: str, values: tuple[Primitive, ...]) -> _Outcome:
         try:
             return self._native.execute(sql, values)
         except _native.Error as e:
-            self._failed = self._in_transaction
+            self._failed = self._depth > 0
             raise _errors.from_native(e) from None
         except UnicodeEncodeError:
             raise ProgrammingError(
                 "The statement contains a lone surrogate; pass such text as a parameter", sqlstate="42000"
             ) from None
 
-    def _prepare_to_execute(self, statement: Statement) -> None:
-        if self._autocommit:
-            return
-        if statement.controls_transaction:
+    def _execute(self, statement: Statement, sql: str, values: tuple[Primitive, ...]) -> _Outcome:
+        """Run a statement of the program, with the transaction that it needs."""
+        word = statement.controls_transaction
+        if word is not None and not self._autocommit:
             raise ProgrammingError(
                 "Use commit() and rollback(); the driver starts transactions itself unless autocommit is on"
             )
-        self._check_not_failed()
-        if statement.needs_transaction and not self._in_transaction:
-            self._run("START TRANSACTION", ())
-            self._in_transaction = True
+        if word != "ROLLBACK":
+            self._check_not_failed()
+        if word is not None:
+            outcome = self._run(sql, values)
+            if word == "START":
+                self._depth += 1
+            elif self._depth:
+                self._ended_one()
+            return outcome
+        if self._depth or not (statement.changes_many if self._autocommit else statement.needs_transaction):
+            return self._run(sql, values)
+        self._run("START TRANSACTION", ())
+        self._depth = 1
+        if not self._autocommit:
+            return self._run(sql, values)
+        # Outside of a transaction 4D would keep the rows that were changed before an error.
+        try:
+            outcome = self._run(sql, values)
+            self._end_transaction("COMMIT TRANSACTION")
+        except BaseException:
+            with contextlib.suppress(_errors.Error):
+                self._end_transaction("ROLLBACK TRANSACTION")
+            raise
+        return outcome
+
+    def _ended_one(self) -> None:
+        self._depth -= 1
+        if not self._depth:
+            self._failed = False
 
     def _end_transaction(self, sql: str) -> None:
         self._check_open()
-        if self._in_transaction:
-            self._in_transaction = self._failed = False
+        while self._depth:
             self._run(sql, ())
+            self._ended_one()
 
 
 def _check_number(name: str, value: float, least: float, most: int) -> None:

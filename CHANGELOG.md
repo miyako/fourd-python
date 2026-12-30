@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.0
+
+With `autocommit=True`, which includes SQLAlchemy's `AUTOCOMMIT`:
+
+- A transaction started with `START TRANSACTION` is now as safe as one of the
+  driver's own. After an error 4D stored what followed at once, and `ROLLBACK`
+  undid nothing. The driver now raises `InternalError` until each open
+  transaction is rolled back.
+- `in_transaction` knows of such a transaction, `commit()` and `rollback()` end
+  it, and `autocommit` cannot be changed inside of it. Leaving `with` without an
+  exception commits it; it used to be lost.
+- `UPDATE`, `DELETE`, `INSERT ... SELECT` and an `INSERT` of several rows change
+  all rows or none. 4D kept the rows changed before an error. This costs two
+  more round trips. One side effect: when such an `INSERT` fails because of a
+  duplicate key, 4D may refuse that key for good once the row that has it is
+  deleted, as it does after any duplicate in a transaction.
+
+In general:
+
+- After a `COMMIT` that fails, the connection waits for `rollback()`.
+
 ## 0.1.1
 
 - Connecting while the program has 1,024 or more files open no longer damages

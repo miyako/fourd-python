@@ -280,6 +280,30 @@ def test_errors(filled):
         assert connection.scalar(sa.select(sa.func.count()).select_from(people)) == 2
 
 
+def test_transactions_with_autocommit(filled):
+    def orders():
+        with filled.connect() as connection:
+            return connection.scalars(sa.select(people.c.order).order_by(people.c.id)).all()
+
+    with filled.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+        with pytest.raises(sa.exc.DataError):
+            connection.execute(people.update().values(order=100 / (people.c.id - 2)))
+        assert orders() == [1.5, None]  # all rows or none
+        connection.execute(people.update().values(order=2))
+        assert orders() == [2, 2]
+        connection.execute(sa.text("START TRANSACTION"))
+        connection.execute(people.update().values(order=3))
+        with pytest.raises(sa.exc.ProgrammingError):
+            connection.execute(sa.text("SELECT nothing FROM SaPeople"))
+        with pytest.raises(sa.exc.InternalError):
+            connection.execute(people.update().values(order=4))
+    # Going back to the pool ended it.
+    with filled.begin() as connection:
+        assert not connection.connection.driver_connection.in_transaction
+        connection.execute(people.update().where(people.c.id == 1).values(order=5))
+    assert orders() == [5, 2]
+
+
 def test_isolation_levels(filled):
     with filled.connect() as connection:
         assert connection.get_isolation_level() == "READ COMMITTED"

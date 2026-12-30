@@ -5,9 +5,11 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from functools import lru_cache
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple
 
 from ._errors import NotSupportedError, ProgrammingError
+
+TransactionWord = Literal["START", "COMMIT", "ROLLBACK"]
 
 # Whatever may hide a "?", ":name" or ";" comes first. An unterminated literal
 # or comment runs to the end; 4D reports it better than the driver could.
@@ -23,7 +25,11 @@ _TOKEN = re.compile(
     """,
     re.VERBOSE | re.DOTALL,
 )
-_TRANSACTION_WORDS = frozenset({"START", "COMMIT", "ROLLBACK"})
+_TRANSACTION_WORDS: dict[str, TransactionWord] = {
+    "START": "START",
+    "COMMIT": "COMMIT",
+    "ROLLBACK": "ROLLBACK",
+}
 _DDL_WORDS = frozenset({"CREATE", "ALTER", "DROP"})
 
 
@@ -32,7 +38,8 @@ class Statement(NamedTuple):
     """The text around the placeholders, one piece more than there are of them."""
     names: tuple[str, ...] | None
     """The name of each placeholder, or None if they are question marks."""
-    controls_transaction: bool
+    controls_transaction: TransactionWord | None
+    """The first word, if the statement starts or ends a transaction."""
     needs_transaction: bool
     """Whether it takes part in a transaction.
 
@@ -40,6 +47,8 @@ class Statement(NamedTuple):
     does not undo changes of the schema, and refuses rows for a table that was
     created in the same transaction.
     """
+    changes_many: bool
+    """Whether it can fail when some of its rows are changed already."""
 
 
 @lru_cache(maxsize=512)
@@ -52,6 +61,8 @@ def parse(sql: str) -> Statement:
     ended = False
     first_word: str | None = None
     harmless = True
+    many_rows = False
+    parentheses = 0
     done = 0
     for match in _TOKEN.finditer(sql):
         kind = match.lastgroup
@@ -64,6 +75,12 @@ def parse(sql: str) -> Statement:
             raise NotSupportedError("Statements have to be executed one at a time", sqlstate="HYC00")
         if first_word is None:
             first_word = match.group().upper() if kind == "word" else ""
+        # INSERT ... SELECT, or a comma as in VALUES (1), (2)
+        if kind == "word" and match.group().upper() == "SELECT":
+            many_rows = True
+        elif kind == "other":
+            parentheses += {"(": 1, ")": -1}.get(match.group(), 0)
+            many_rows = many_rows or (match.group() == "," and parentheses == 0)
         # SELECT ... FOR UPDATE locks records; {fn ...} calls a method of the database.
         if match.group() == "{" or (kind == "word" and match.group().upper() == "UPDATE"):
             harmless = False
@@ -80,8 +97,9 @@ def parse(sql: str) -> Statement:
     return Statement(
         tuple(pieces),
         tuple(names) if named else None,
-        first_word in _TRANSACTION_WORDS,
+        _TRANSACTION_WORDS.get(first_word),
         first_word not in _DDL_WORDS and not (first_word == "SELECT" and harmless),
+        first_word in ("UPDATE", "DELETE") or (first_word == "INSERT" and many_rows),
     )
 
 
