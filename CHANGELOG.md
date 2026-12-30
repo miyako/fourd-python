@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 With `autocommit=True`, which includes SQLAlchemy's `AUTOCOMMIT`:
 
