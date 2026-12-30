@@ -167,15 +167,18 @@ def test_control_c():
 
 
 def test_other_threads_run_while_waiting():
+    """If the call held the GIL, this thread could not run until the time limit, and not interrupt it."""
     with playing([*LOGIN, request(2)]) as server:
-        db = connect(server, read_timeout=0.5)
+        db = connect(server, read_timeout=20)
+        start = time.monotonic()
         waiting = threading.Thread(target=lambda: pytest.raises(fourd.OperationalError, db.execute, SQL))
         waiting.start()
-        turns = 0
-        while waiting.is_alive():
-            time.sleep(0.01)
-            turns += 1
-        assert turns > 10
+        for _ in range(5):
+            time.sleep(0.1)
+        assert waiting.is_alive()
+        db.interrupt()
+        waiting.join()
+        assert time.monotonic() - start < 15
         db.close()
 
 
